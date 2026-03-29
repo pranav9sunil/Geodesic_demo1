@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoDesic Structural IoT — Attack Detection Dashboard</title>
+  <meta name="description" content="Real-time parallel simulation comparing Structural Intelligence vs Baseline detection on ToN-IoT traffic">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav id="sidebar">
+    <div class="sidebar-logo">G</div>
+    <button class="nav-btn active" data-screen="screen1" title="Parallel Simulation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Simulate</span>
+    </button>
+    <button class="nav-btn" data-screen="screen2" title="Results">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Results</span>
+    </button>
+    <button class="nav-btn" data-screen="screen3" title="Integrity Audit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Audit</span>
+    </button>
+    <div class="sidebar-brand">GeoDesic</div>
+  </nav>
+
+  <!-- SCREEN 1: Parallel Simulation -->
+  <main id="screen1" class="screen active">
+    <header class="top-bar">
+      <span class="brand-text">GeoDesic Structural IoT™</span>
+      <div class="top-center">
+        <span class="clock-label">Elapsed</span>
+        <span id="sim-clock" class="clock">00:00</span>
+      </div>
+      <div class="top-right">
+        <span id="sim-status" class="status-badge idle">● IDLE</span>
+        <span id="run-counter" class="run-counter">0 / 20 complete</span>
+      </div>
+    </header>
+
+    <div class="sim-layout">
+      <!-- Launch zone -->
+      <div class="launch-zone">
+        <button id="btn-launch" class="launch-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Launch 20 Parallel Simulations</span>
+        </button>
+        <div id="global-progress" class="global-progress hidden">
+          <div class="prog-bar"><div id="g-prog-fill" class="prog-fill"></div></div>
+          <span id="g-prog-text" class="prog-text">0/20</span>
+        </div>
+        <div class="speed-group">
+          <label>Speed</label>
+          <select id="speed-select" class="speed-sel">
+            <option value="1">1×</option>
+            <option value="10">10×</option>
+            <option value="20" selected>20×</option>
+            <option value="50">50×</option>
+            <option value="100">100×</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 20 run tiles -->
+      <div id="run-grid" class="run-grid">
+        <!-- JS fills 20 tiles -->
+      </div>
+
+      <!-- Live aggregate -->
+      <div class="live-agg">
+        <div class="agg-card">
+          <div class="agg-label">Claim 1 (λ₂)</div>
+          <div id="agg-c1" class="agg-value">—</div>
+          <div id="agg-c1-bar" class="agg-bar"><div class="agg-fill" style="width:0"></div></div>
+        </div>
+        <div class="agg-card">
+          <div class="agg-label">Claim 2 (Div)</div>
+          <div id="agg-c2" class="agg-value">—</div>
+          <div id="agg-c2-bar" class="agg-bar"><div class="agg-fill" style="width:0"></div></div>
+        </div>
+        <div class="agg-card">
+          <div class="agg-label">Median Lead</div>
+          <div id="agg-lead" class="agg-value cyan">—</div>
+        </div>
+        <div class="agg-card">
+          <div class="agg-label">Accuracy</div>
+          <div id="agg-acc" class="agg-value">—</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: Results -->
+  <main id="screen2" class="screen">
+    <header class="top-bar">
+      <span class="brand-text">Validation Results — 20-Run Analysis</span>
+      <div class="top-right">
+        <button id="btn-export" class="ctrl-btn">⬇ Export CSV</button>
+      </div>
+    </header>
+    <div class="results-layout">
+      <div class="results-charts">
+        <div class="r-chart-card">
+          <div class="r-chart-title">Per-Run Lead Time: SI vs Baseline</div>
+          <canvas id="chart-gaps"></canvas>
+        </div>
+        <div class="r-chart-card">
+          <div class="r-chart-title">Detection Timing Distribution</div>
+          <canvas id="chart-timing"></canvas>
+        </div>
+        <div class="r-chart-card">
+          <div class="r-chart-title">Classification Accuracy per Run</div>
+          <canvas id="chart-accuracy"></canvas>
+        </div>
+        <div class="r-chart-card heatmap-card">
+          <div class="r-chart-title">Claim Pass/Fail Heatmap</div>
+          <div id="heatmap-grid" class="heatmap"></div>
+        </div>
+        <div class="r-chart-card">
+          <div class="r-chart-title">Attack Type Distribution (Test Set)</div>
+          <canvas id="chart-attack-dist"></canvas>
+        </div>
+        <div class="r-chart-card">
+          <div class="r-chart-title">Primary Attack per Run</div>
+          <canvas id="chart-attack-runs"></canvas>
+        </div>
+      </div>
+      <div class="results-table">
+        <div class="log-table-wrap">
+          <table class="event-table">
+            <thead>
+              <tr>
+                <th data-sort="r">Run</th><th>Attack</th>
+                <th data-sort="t_lam">λ₂</th><th data-sort="t_div">Div</th>
+                <th data-sort="t_alarm">Alarm</th><th data-sort="lead">Lead</th>
+                <th data-sort="acc">Acc</th><th>F1</th><th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SCREEN 3: Audit -->
+  <main id="screen3" class="screen">
+    <header class="top-bar">
+      <span class="brand-text">Data Integrity & Leakage Audit</span>
+    </header>
+    <div class="audit-content">
+      <div class="audit-cards">
+        <div class="audit-card">
+          <svg class="audit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path class="check-path" d="M20 6L9 17l-5-5"/></svg>
+          <div class="audit-title">LG1: Feature-Signature Split</div>
+          <div class="audit-value">Zero Overlap</div>
+          <div class="audit-metric">0 / 60 runs had train↔test leakage</div>
+          <p class="audit-desc">Hash-based split ensures no identical feature rows appear in both train and test sets.</p>
+        </div>
+        <div class="audit-card">
+          <svg class="audit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path class="check-path" d="M20 6L9 17l-5-5"/></svg>
+          <div class="audit-title">LG2: No Future Lookahead</div>
+          <div class="audit-value">Causal OK</div>
+          <div class="audit-metric">3/3 prefix spot-checks passed</div>
+          <p class="audit-desc">Prefix-run λ₂ timing matches full-run timing — no future data leaked.</p>
+        </div>
+        <div class="audit-card">
+          <svg class="audit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><path class="check-path" d="M20 6L9 17l-5-5"/></svg>
+          <div class="audit-title">LG3: Config Locked</div>
+          <div class="audit-value">Hash Match</div>
+          <div class="audit-metric">SHA-256 identical: 63 evals</div>
+          <code class="hash-display">7779187fb9cf1595...4e6192f2</code>
+        </div>
+      </div>
+      <div class="audit-banner">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <div class="banner-title">✅ VALIDATION INTEGRITY CONFIRMED</div>
+          <div class="banner-sub">No data leakage across 60 runs. All 3 guardrails passed.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
